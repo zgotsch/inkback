@@ -2,7 +2,7 @@
 
 Agent → reMarkable Paper Pure over Wi-Fi (no reMarkable cloud).
 
-This repo holds the **first-slice Vercel stub** and a **standalone markdown→page renderer** (`render/`). The renderer is not wired into the stub, tablet app, or agent CLI yet.
+This repo holds the **first-slice Vercel stub**, a **standalone markdown→page renderer** (`render/`), and the **first-slice Qt Quick tablet app** (`tablet/`, Paper Pure / `tatsu` SDK **3.29.1.0**). The renderer is not wired into the stub or tablet path yet.
 
 ## First-slice stub
 
@@ -57,6 +57,10 @@ npm run test:render
 UPDATE_GOLDENS=1 npm run test:render
 ```
 
+## Tablet app (first slice)
+
+See [`tablet/README.md`](./tablet/README.md). Cross-compile with the `tatsu` **3.29.1.0** SDK (`./tablet/build.sh`), copy the binary over USB SSH, stop `xochitl`, run with `QT_QUICK_BACKEND=epaper ./inkback_tablet -platform epaper`. Configure `INKBACK_BASE_URL` + `INKBACK_BEARER_TOKEN` (env or `/home/root/inkback.conf`).
+
 ## Out of scope (still)
 
-Tablet Qt Quick app, agent CLI, Done/return wiring, durable stroke store, production host after the gate.
+Agent CLI, Done/return wiring, durable stroke store, production host after the gate. Vercel deploy remains Zach-operated.

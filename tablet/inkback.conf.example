@@ -1,0 +1,9 @@
+# Copy to the device as /home/root/inkback.conf (or pass INKBACK_CONFIG=/path).
+# Env vars INKBACK_BASE_URL / INKBACK_BEARER_TOKEN override these when set.
+
+# No trailing slash. Example after Zach deploys the Vercel stub:
+# base_url=https://YOUR_DEPLOYMENT.vercel.app
+base_url=https://example.invalid
+
+# Same secret as Vercel INKBACK_BEARER_TOKEN
+bearer_token=replace-me-with-a-long-random-secret
