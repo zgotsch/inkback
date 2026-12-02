@@ -59,7 +59,7 @@ UPDATE_GOLDENS=1 npm run test:render
 
 ## Tablet app (first slice)
 
-See [`tablet/README.md`](./tablet/README.md). Cross-compile with the `tatsu` **3.29.1.0** SDK (`./tablet/build.sh`), copy the binary over USB SSH, stop `xochitl`, run with `QT_QUICK_BACKEND=epaper ./inkback_tablet -platform epaper`. Configure `INKBACK_BASE_URL` + `INKBACK_BEARER_TOKEN` (env or `/home/root/inkback.conf`).
+See [`tablet/README.md`](./tablet/README.md). Download the aarch64 binary from the **[Build tablet](https://github.com/zgotsch/inkback/actions/workflows/tablet.yml)** Actions artifact (`inkback_tablet-aarch64`) — no local SDK needed on Mac. Copy over USB SSH, stop `xochitl`, run with `QT_QUICK_BACKEND=epaper ./inkback_tablet -platform epaper`. Configure `INKBACK_BASE_URL` + `INKBACK_BEARER_TOKEN` (env or `/home/root/inkback.conf`).
 
 ## Out of scope (still)
 
