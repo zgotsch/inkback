@@ -48,7 +48,7 @@ curl -sS -X POST -H "Authorization: Bearer $INKBACK_BEARER_TOKEN" \
 
 ## Markdown → page renderer
 
-Standalone module under [`render/`](./render/). Renders markdown to paginated **1872×1404** **8-bit grayscale** PNGs (Paper Pure geometry). Not connected to `/v0/page` or the tablet path.
+Standalone module under [`render/`](./render/). Renders markdown to paginated **1404×1872** portrait **8-bit grayscale** PNGs (Paper Pure geometry; ~1.5in right handwriting gutter). Not connected to `/v0/page` or the tablet path.
 
 ```bash
 npm install

@@ -6,9 +6,9 @@ Standalone markdown → Paper Pure page renderer.
 
 ## Output
 
-- Paginated **1872×1404** PNGs
+- Paginated **1404×1872** portrait PNGs
 - **8-bit grayscale** (PNG color type 0)
-- Type/margins sized for **10.3in / 226ppi**
+- ~0.5in margins with ~1.5in right handwriting gutter; type sized for **10.3in / 226ppi**
 - Deterministic for a fixed input + layout on the same platform
 
 ## API
