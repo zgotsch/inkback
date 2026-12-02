@@ -1,0 +1,71 @@
+# Cross-compile aarch64 inkback_tablet with the public tatsu 3.29.1.0 SDK
+# and upload it as a GitHub Actions artifact (no paid services).
+name: Build tablet
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tablet/**"
+      - ".github/workflows/tablet.yml"
+  pull_request:
+    paths:
+      - "tablet/**"
+      - ".github/workflows/tablet.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install host deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends zstd xz-utils file
+
+      - name: Cache tatsu SDK
+        id: cache-sdk
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/tatsu-3.29.1.0
+          key: tatsu-sdk-3.29.1.0-6.0.112
+
+      - name: Download and install SDK
+        if: steps.cache-sdk.outputs.cache-hit != 'true'
+        env:
+          SDK_URL: https://storage.googleapis.com/remarkable-codex-toolchain/3.29.1.0/remarkable-production-image-6.0.112-tatsu-public-x86_64-toolchain.sh
+          SDK_ROOT: ${{ runner.temp }}/tatsu-3.29.1.0
+        run: |
+          curl -fL --retry 3 -o /tmp/tatsu-sdk.sh "$SDK_URL"
+          chmod +x /tmp/tatsu-sdk.sh
+          /tmp/tatsu-sdk.sh -d "$SDK_ROOT" -y
+          test -f "$SDK_ROOT/environment-setup-cortexa55-remarkable-linux"
+
+      - name: Build inkback_tablet
+        env:
+          INKBACK_SDK_ROOT: ${{ runner.temp }}/tatsu-3.29.1.0
+        run: ./tablet/build.sh
+
+      - name: Stage artifact
+        run: |
+          mkdir -p artifact
+          cp tablet/build/inkback_tablet artifact/
+          cp tablet/inkback.conf.example artifact/
+          file artifact/inkback_tablet
+          # Expect aarch64 ELF for Paper Pure
+          file artifact/inkback_tablet | grep -qi aarch64
+
+      - name: Upload inkback_tablet-aarch64
+        uses: actions/upload-artifact@v4
+        with:
+          name: inkback_tablet-aarch64
+          path: artifact/
+          if-no-files-found: error
+          retention-days: 90

@@ -33,13 +33,17 @@ export INKBACK_BEARER_TOKEN='the-same-secret-as-vercel'
 
 Or write `/home/root/inkback.conf` from the example file.
 
-## Build (cloud / Linux x86_64 host)
+## Download aarch64 binary (Mac / no local SDK)
 
-```bash
-# SDK already installed at /opt/cursor/sdk/tatsu-3.29.1.0 in the inkback cloud env
-./tablet/build.sh
-# binary: tablet/build/inkback_tablet
-```
+The `tatsu` SDK is Linux **x86_64** only. CI builds the device binary for you:
+
+1. Open **[Build tablet](https://github.com/zgotsch/inkback/actions/workflows/tablet.yml)** → latest successful run (green check).  
+   Or: **Actions** → **Build tablet** → pick a green run. You can also run **workflow_dispatch** (“Run workflow”) from that page.
+2. At the bottom of the run page, download the **`inkback_tablet-aarch64`** artifact (zip).  
+   Pattern: `https://github.com/zgotsch/inkback/actions/runs/<run_id>#artifacts` (Artifacts section on that run).
+3. Unzip. You should have `inkback_tablet` and `inkback.conf.example`.
+
+Artifacts are retained **90 days**. Re-run the workflow if the zip expired.
 
 ## Install + test on Paper Pure (Zach)
 
@@ -48,11 +52,11 @@ USB deploy only from your machine — agents do not SSH to the device.
 1. **Connect USB** and confirm SSH: `ssh root@10.11.99.1`  
    (Password/key from Help → About → Copyrights and Licenses after developer mode.)
 2. **Optional Wi-Fi SSH:** on device, `rm-ssh-over-wlan on` (still use Wi-Fi for HTTPS proofs; USB is fine for copy/run).
-3. **Copy binary + config:**
+3. **Copy binary + config** (from the unzipped artifact directory):
 
    ```bash
-   scp tablet/build/inkback_tablet root@10.11.99.1:/home/root/
-   scp tablet/inkback.conf.example root@10.11.99.1:/home/root/inkback.conf
+   scp inkback_tablet root@10.11.99.1:/home/root/
+   scp inkback.conf.example root@10.11.99.1:/home/root/inkback.conf
    # edit inkback.conf on device: base_url + bearer_token
    ssh root@10.11.99.1 'chmod +x /home/root/inkback_tablet'
    ```
@@ -86,6 +90,16 @@ USB deploy only from your machine — agents do not SSH to the device.
 ### Pen / pressure note
 
 Public SDK docs: touch works out of the box; marker handling is “more involved” and not shown in the official Qt Quick example. The CSL `csl::marker::Manager` headers expose marker battery/firmware only, not tip samples. This slice captures strokes via Qt `MouseArea` pointer events (finger; stylus if the epaper QPA surfaces it) with `p: 1.0` when pressure is unavailable. Coordinates are window pixels over the fitted page image.
+
+## Build locally (cloud / Linux x86_64 host)
+
+Optional — only if you have the SDK on an x86_64 Linux host (not Mac):
+
+```bash
+# SDK already installed at /opt/cursor/sdk/tatsu-3.29.1.0 in the inkback cloud env
+./tablet/build.sh
+# binary: tablet/build/inkback_tablet
+```
 
 ## Out of scope here
 
