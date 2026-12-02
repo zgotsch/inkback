@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/health", "destination": "/api/health" },
+    { "source": "/v0/page", "destination": "/api/v0/page" },
+    { "source": "/v0/stroke", "destination": "/api/v0/stroke" }
+  ]
+}

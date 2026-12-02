@@ -1,0 +1,19 @@
+{
+  "name": "inkback",
+  "private": true,
+  "version": "0.0.0",
+  "description": "First-slice inkback stub (Vercel serverless)",
+  "scripts": {
+    "dev": "vercel dev",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@vercel/node": "^5.3.6",
+    "typescript": "^5.9.2",
+    "vercel": "^48.1.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
