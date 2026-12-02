@@ -1,6 +1,8 @@
 # inkback
 
-Agent → reMarkable Paper Pure over Wi-Fi (no reMarkable cloud). This repo currently holds the **first-slice Vercel stub** only.
+Agent → reMarkable Paper Pure over Wi-Fi (no reMarkable cloud).
+
+This repo holds the **first-slice Vercel stub** and a **standalone markdown→page renderer** (`render/`). The renderer is not wired into the stub, tablet app, or agent CLI yet.
 
 ## First-slice stub
 
@@ -44,6 +46,17 @@ curl -sS -X POST -H "Authorization: Bearer $INKBACK_BEARER_TOKEN" \
 
 `fixtures/page.png` — plain 8-bit grayscale placeholder, **1872×1404**.
 
+## Markdown → page renderer
+
+Standalone module under [`render/`](./render/). Renders markdown to paginated **1872×1404** **8-bit grayscale** PNGs (Paper Pure geometry). Not connected to `/v0/page` or the tablet path.
+
+```bash
+npm install
+npm run test:render
+# intentional layout changes:
+UPDATE_GOLDENS=1 npm run test:render
+```
+
 ## Out of scope (still)
 
-Tablet Qt Quick app, agent CLI, markdown render pipeline, durable stroke store, production host after the gate.
+Tablet Qt Quick app, agent CLI, Done/return wiring, durable stroke store, production host after the gate.
