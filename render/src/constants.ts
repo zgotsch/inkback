@@ -1,6 +1,6 @@
-/** Paper Pure approved page size (4:3 landscape), 226ppi physical mapping. */
-export const PAGE_WIDTH = 1872;
-export const PAGE_HEIGHT = 1404;
+/** Paper Pure approved page size (4:3 portrait), 226ppi physical mapping. */
+export const PAGE_WIDTH = 1404;
+export const PAGE_HEIGHT = 1872;
 export const DEVICE_PPI = 226;
 
 /** Convert CSS/print points to device pixels at Paper Pure PPI. */
@@ -9,13 +9,13 @@ export function pt(points: number): number {
 }
 
 /**
- * Default layout — sensible starting point for 10.3" / 226ppi reading.
+ * Default layout — portrait reading column with a wide right handwriting gutter.
  * Taste-sensitive; listed in the PR for Zach to tune.
  */
 export const DEFAULT_LAYOUT = {
   marginLeft: Math.round(pt(36)), // 0.5"
-  marginRight: Math.round(pt(36)),
-  marginTop: Math.round(pt(32)), // ~0.44"
+  marginRight: Math.round(pt(108)), // 1.5" handwriting gutter (~339px @ 226ppi)
+  marginTop: Math.round(pt(36)), // 0.5"
   marginBottom: Math.round(pt(36)),
 
   bodySize: Math.round(pt(11)),

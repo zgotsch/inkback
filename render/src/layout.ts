@@ -285,6 +285,49 @@ function wrapWithFirstIndent(
   return lines.filter((l) => l.length > 0);
 }
 
+/**
+ * Soft-wrap a single source line to fit `maxWidth`. Prefers breaks at spaces;
+ * otherwise splits mid-token so mono text never spills past the content column.
+ */
+function wrapCodeLine(
+  line: string,
+  maxWidth: number,
+  style: TextStyle,
+  measure: MeasureCtx["measure"],
+): string[] {
+  if (!line) return [""];
+  if (measure(line, style) <= maxWidth) return [line];
+
+  const out: string[] = [];
+  let remaining = line;
+  while (remaining.length > 0) {
+    if (measure(remaining, style) <= maxWidth) {
+      out.push(remaining);
+      break;
+    }
+
+    // Prefer the last space that still fits.
+    let bestSpace = -1;
+    let lo = 1;
+    let hi = remaining.length;
+    // Binary search the longest prefix that fits, then walk back to a space.
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (measure(remaining.slice(0, mid), style) <= maxWidth) lo = mid;
+      else hi = mid - 1;
+    }
+    const fitLen = Math.max(1, lo);
+    const prefix = remaining.slice(0, fitLen);
+    const spaceAt = prefix.lastIndexOf(" ");
+    if (spaceAt > 0) bestSpace = spaceAt;
+
+    const cut = bestSpace > 0 ? bestSpace + 1 : fitLen; // include trailing space on this row when breaking on space
+    out.push(remaining.slice(0, cut).replace(/\s+$/, "") || remaining.slice(0, fitLen));
+    remaining = remaining.slice(cut);
+  }
+  return out.length ? out : [""];
+}
+
 function layoutBlocks(cur: Cursor, blocks: Block[], indent = 0): void {
   const L = cur.layout;
 
@@ -335,6 +378,7 @@ function layoutBlocks(cur: Cursor, blocks: Block[], indent = 0): void {
         const pad = L.codePadding;
         const boxX = cur.contentLeft + indent;
         const boxW = cur.contentWidth - indent;
+        const innerW = Math.max(1, boxW - pad * 2);
         const style: TextStyle = {
           family: FONT_FAMILY.mono,
           size,
@@ -342,8 +386,14 @@ function layoutBlocks(cur: Cursor, blocks: Block[], indent = 0): void {
           italic: false,
         };
 
+        // Soft-wrap long source lines so they stay inside the narrower column.
+        const wrappedLines: string[] = [];
+        for (const raw of block.lines) {
+          wrappedLines.push(...wrapCodeLine(raw, innerW, style, cur.measure));
+        }
+
         let lineIdx = 0;
-        while (lineIdx < block.lines.length) {
+        while (lineIdx < wrappedLines.length) {
           const available = cur.contentBottom - cur.y;
           const minBox = pad * 2 + lh;
           if (available < minBox) {
@@ -351,7 +401,7 @@ function layoutBlocks(cur: Cursor, blocks: Block[], indent = 0): void {
           }
           const availInner = cur.contentBottom - cur.y - pad * 2;
           const linesFit = Math.max(1, Math.floor(availInner / lh));
-          const chunk = block.lines.slice(lineIdx, lineIdx + linesFit);
+          const chunk = wrappedLines.slice(lineIdx, lineIdx + linesFit);
           const boxH = chunk.length * lh + pad * 2;
           const boxY = cur.y;
           cur.page.rects.push({
@@ -366,6 +416,7 @@ function layoutBlocks(cur: Cursor, blocks: Block[], indent = 0): void {
           let ty = boxY + pad;
           for (const line of chunk) {
             const baseline = ty + size * 0.8;
+            // Clip paint to the padded code box so any edge case cannot bleed into the gutter.
             cur.page.lines.push({
               y: baseline,
               runs: [{ text: line, x: boxX + pad, style, gray: cur.ink }],
@@ -374,7 +425,7 @@ function layoutBlocks(cur: Cursor, blocks: Block[], indent = 0): void {
           }
           cur.y = boxY + boxH;
           lineIdx += chunk.length;
-          if (lineIdx < block.lines.length) {
+          if (lineIdx < wrappedLines.length) {
             // Continue on next page without extra spacing between chunks.
             finishPage(cur);
             cur.page = newPage(cur.pages.length);

@@ -34,7 +34,7 @@ export type RenderedPage = {
 };
 
 /**
- * Render markdown to paginated Paper Pure page PNGs (1872×1404, 8-bit gray).
+ * Render markdown to paginated Paper Pure page PNGs (1404×1872, 8-bit gray).
  * Deterministic for a given markdown string + layout on the same platform.
  */
 export function renderMarkdownToPages(
